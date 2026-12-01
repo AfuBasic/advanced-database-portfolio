@@ -148,7 +148,7 @@ CREATE TABLE products (
     CONSTRAINT tunmerce_chk_products_price CHECK (price > 0), -- we want to ensure that a product has a positive price
     CONSTRAINT tunmerce_fk_products_category FOREIGN KEY (category_id)
         REFERENCES product_categories(id)
-        ON DELETE RESTRICT, 									-- We want to ensure that a category cannot be deleted when a product still references its
+        ON DELETE RESTRICT, 									-- We want to ensure that a category cannot be deleted when a product still references it
     CONSTRAINT tunmerce_fk_products_added_by FOREIGN KEY (added_by)
         REFERENCES staff(id)
         ON DELETE SET NULL -- if the staff that created the product ever gets deleted, we quickly set the reference to null to avoid reference error
@@ -169,6 +169,142 @@ CREATE TABLE product_images (
         REFERENCES products(id)
         ON DELETE CASCADE
 );
+
+
+
+-- Stock: We could also call this the inventory, we use it to track products availability and stocks. This has a 1:1 relationship with the products schema and we will enforce that with a unique constraint.
+
+CREATE TABLE stock (
+    id                  INT AUTO_INCREMENT PRIMARY KEY,
+    product_id          INT NOT NULL,
+    available_quantity  INT NOT NULL DEFAULT 0,
+    last_stock_qty      INT NOT NULL DEFAULT 0,
+    stocked_by          INT,
+    date_created        DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    date_modified       DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    CONSTRAINT tunmerce_uq_stock_product UNIQUE (product_id),				-- Ensure only one stock record is maintained per product
+    CONSTRAINT tunmerce_chk_stock_available CHECK (available_quantity >= 0),-- We are ensuring no negative values are supplied for stock quantity
+    CONSTRAINT tunmerce_chk_stock_last CHECK (last_stock_qty >= 0),			-- We are ensuring only positive values are stored here too
+    CONSTRAINT tunmerce_fk_stock_product FOREIGN KEY (product_id)			-- Preventing orphaned records
+        REFERENCES products(id)
+        ON DELETE CASCADE,
+    CONSTRAINT tunmerce_fk_stock_staff FOREIGN KEY (stocked_by)				
+        REFERENCES staff(id)
+        ON DELETE SET NULL		-- if the staff that created the product ever gets deleted, we quickly set the reference to null to avoid reference error
+);
+
+-- Favorites - We added this to let the customers have the ability to mark some products as their favorites. 
+-- The relationship between products and customers is M:N,  a customer can have many products in favorites and a product can be favorited by many customers
+-- We just have to ensure a customer can only favorite a particular product once, so a unique constraint should help with that
+
+
+CREATE TABLE favorite_products (
+    id             INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id    INT NOT NULL,
+    product_id     INT NOT NULL,
+    date_created   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    date_modified  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    CONSTRAINT tunmerce_uq_favorite UNIQUE (customer_id, product_id), -- The unique constraint, a customer and a product, must appear at the same time once in this table
+    CONSTRAINT tunmerce_fk_favorite_customer FOREIGN KEY (customer_id)
+        REFERENCES customers(id)
+        ON DELETE CASCADE,
+    CONSTRAINT tunmerce_fk_favorite_product FOREIGN KEY (product_id)
+        REFERENCES products(id)
+        ON DELETE CASCADE
+); 
+
+
+-- Cart items: We store their cart choices here to ensure they can come back at a later date and still retrieve it. 
+-- Relationship for Customer to Product in this case is M:N, the cart_item is a junction table connecting both records.
+
+
+CREATE TABLE cart_items (
+    id             INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id    INT NOT NULL,
+    product_id     INT NOT NULL,
+    quantity       INT NOT NULL DEFAULT 1,
+    date_created   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    date_modified  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    CONSTRAINT tunmerce_uq_cart_item UNIQUE (customer_id, product_id), -- Unique constraint on product and customer to prevent the same customer and product record being duplicated
+    CONSTRAINT tunmerce_chk_cart_quantity CHECK (quantity > 0), -- only positive product quantity values
+    CONSTRAINT tunmerce_fk_cart_customer FOREIGN KEY (customer_id)
+        REFERENCES customers(id)
+        ON DELETE CASCADE,
+    CONSTRAINT tunmerce_fk_cart_product FOREIGN KEY (product_id)
+        REFERENCES products(id)
+        ON DELETE CASCADE
+);
+
+
+-- Orders: One customer can make many orders to the relationship is 1:N
+-- Orders can only be delivered to one address for a customer, we also have the order total store here on purpose to ensure fast reads and immutable records. This ensure value remains even if product prices change in the future.
+
+
+CREATE TABLE orders (
+    id               INT AUTO_INCREMENT PRIMARY KEY,
+    customer_id      INT NOT NULL,
+    address_id       INT NOT NULL,
+    order_total      DECIMAL(12,2) NOT NULL,
+    tax_amount       DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    delivery_fee     DECIMAL(12,2) NOT NULL DEFAULT 0.00,
+    order_status     ENUM('pending', 'paid', 'processing', 'shipped', 'delivered', 'cancelled')
+                     NOT NULL DEFAULT 'pending',
+    courier_name     VARCHAR(100),
+    tracking_number  VARCHAR(100),
+    delivered_at     DATETIME,
+    date_created     DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    date_modified    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    CONSTRAINT tunmerce_chk_orders_total CHECK (order_total >= 0), -- Ensure order total is positive value, we allowed zero for promotional reasons and discounts..
+    CONSTRAINT tunmerce_chk_orders_tax CHECK (tax_amount >= 0), -- Positive value enforcement
+    CONSTRAINT tunmerce_chk_orders_delivery CHECK (delivery_fee >= 0),
+    CONSTRAINT tunmerce_fk_orders_customer FOREIGN KEY (customer_id)
+        REFERENCES customers(id)
+        ON DELETE RESTRICT,										-- prevent customer record deletion when they still have existing order records.
+    CONSTRAINT tunmerce_fk_orders_address FOREIGN KEY (address_id)
+        REFERENCES addresses(id)
+        ON DELETE RESTRICT										-- Prevent address deletion when they have existing order records that's used that address
+);
+
+
+
+-- Order Items: a junction table for Order and Products, relationship is M:N
+
+CREATE TABLE order_items (
+    id           INT AUTO_INCREMENT PRIMARY KEY,
+    order_id     INT NOT NULL,
+    product_id   INT NOT NULL,
+    quantity     INT NOT NULL,
+    unit_price   DECIMAL(12,2) NOT NULL,
+
+    CONSTRAINT tunmerce_uq_order_item UNIQUE (order_id, product_id),
+    CONSTRAINT tunmerce_chk_order_items_qty CHECK (quantity > 0),
+    CONSTRAINT tunmerce_chk_order_items_price CHECK (unit_price >= 0),
+    CONSTRAINT tunmerce_fk_order_items_order FOREIGN KEY (order_id)
+        REFERENCES orders(id)
+        ON DELETE CASCADE,											-- When an order is successfully deleted, we remove all its order_items records
+    CONSTRAINT tunmerce_fk_order_items_product FOREIGN KEY (product_id)
+        REFERENCES products(id)
+        ON DELETE RESTRICT											-- We prevent product deletion as long as it now exists in order_items
+);
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
 
 
 
