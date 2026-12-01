@@ -7,6 +7,7 @@
 - Afuwape_Idris_Schema.sql: MySQL script that creates all 13 tables (logical design)
 - Afuwape_Idris_Normalisation.md: normalisation from unnormalised data to 3NF/BCNF
 - Afuwape_Idris_schema.png: screenshot showing the tables created
+- test/ - Contains screenshots of all test results of schema violations
 
 ## How it was implemented
 The implementation was done with Sequel Ace, Sequel Ace is a mysql application. 
