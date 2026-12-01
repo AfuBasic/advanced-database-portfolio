@@ -13,19 +13,19 @@ addresses: id, block_number, street, city, state, country, customer_id, is_defau
 - payments - id, order_id, amount, method, status, reference, paid_at, date_created, date_modified
 - order_items: id, order_id, product_id, quantity, unit_price
 
-Cart belongs to a customer
-Address belongs to a customer
-Order belongs to a customer
-cart contains products
-order contains products
-product belongs to at least a category
-stock blongs to a product
-Staff adds products
-staff stocks product
-order is delivered to an address
-order has payments
-customer favorites products
-customer has a login
-staff has login
+# Relationships
 
-what else am I missing?
+- Cart belongs to a customer
+- Address belongs to a customer
+- Order belongs to a customer
+- cart contains products
+- order contains products
+- product belongs to at least a category
+- stock blongs to a product
+- Staff adds products
+- staff stocks product
+- order is delivered to an address
+- order has payments
+- customer favorites products
+- customer has a login
+- staff has login
