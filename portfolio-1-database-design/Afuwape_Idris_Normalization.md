@@ -81,3 +81,57 @@ We ensure that every non-key attributes are fully dependent on their primary key
 
 
 Note: The reason price appears twice is price of product is subject to change but we do not want that reflecting on the order. Since the price paid at the point of order doesn't change.
+
+
+### 3NF
+We remove transitive dependencies
+
+**Table: Customers (3NF)**, primary key = Customer ID
+
+| Customer ID | Customer Name | Customer Email | Customer Phone |
+|-------------|---------------|----------------|----------------|
+| C01         | Ada Obi       | ada@mail.com   | 08031234567    |
+| C02         | Tunde Bello   | tunde@mail.com | 08129876543    |
+| C03         | Chika Eze     | chika@mail.com | 07065554433    |
+
+**Table: Addresses (3NF)**, primary key = Address ID, foreign key = Customer ID
+
+| Address ID | Customer ID | Street       | City          | State  |
+|------------|-------------|--------------|---------------|--------|
+| A01        | C01         | 12 Allen Ave | Ikeja         | Lagos  |
+| A02        | C01         | 5 Wuse St    | Abuja         | FCT    |
+| A03        | C02         | 3 Ring Rd    | Ibadan        | Oyo    |
+| A04        | C03         | 9 Aba Rd     | Port Harcourt | Rivers |
+
+**Table: Orders (3NF)**, primary key = Order ID, foreign keys = Customer ID, Address ID
+
+| Order ID | Customer ID | Address ID | Order Total (₦) |
+|----------|-------------|------------|-----------------|
+| 1001     | C01         | A01        | 966000          |
+| 1002     | C01         | A02        | 85000           |
+| 1003     | C02         | A03        | 1600000         |
+| 1004     | C03         | A04        | 105000          |
+
+**Table: Categories (3NF)**, primary key = Category ID
+
+| Category ID | Category Name      | Description                        |
+|-------------|--------------------|------------------------------------|
+| CT01        | Mobile Devices     | Phones and tablets                 |
+| CT02        | Mobile Accessories | Cases, chargers, earphones         |
+| CT03        | Footwear           | Shoes, sneakers and sandals        |
+| CT04        | Gaming Consoles    | Consoles and gaming accessories    |
+| CT05        | Children's Toys    | Toys and games for children        |
+
+**Table: Products (3NF)**, primary key = Product ID, foreign key = Category ID
+
+| Product ID | Product Name  | Category ID | Current Price (₦) |
+|------------|---------------|-------------|-------------------|
+| P01        | iPhone 15     | CT01        | 950000            |
+| P02        | Phone Case    | CT02        | 8000              |
+| P03        | Nike Air Max  | CT03        | 85000             |
+| P04        | PlayStation 5 | CT04        | 650000            |
+| P05        | Lego City Set | CT05        | 35000             |
+
+**Table: Order_Items** (unchanged from 2NF)
+
+
