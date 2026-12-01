@@ -292,6 +292,25 @@ CREATE TABLE order_items (
 );
 
 
+-- Payments: We keep every payment records, one order can have many payments (attempts are stored too, in cases of failures and retries)
+
+CREATE TABLE payments (
+    id             INT AUTO_INCREMENT PRIMARY KEY,
+    order_id       INT NOT NULL,
+    amount         DECIMAL(12,2) NOT NULL,
+    method         ENUM('card', 'bank_transfer', 'ussd', 'wallet', 'pay_on_delivery') NOT NULL,
+    status         ENUM('pending', 'successful', 'failed', 'refunded') NOT NULL DEFAULT 'pending',
+    reference      VARCHAR(100) NOT NULL,
+    paid_at        DATETIME,
+    date_created   DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    date_modified  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+
+    CONSTRAINT tunmerce_uq_payments_reference UNIQUE (reference),
+    CONSTRAINT tunmerce_chk_payments_amount CHECK (amount > 0), -- we only want to pay if money is higher than 0
+    CONSTRAINT tunmerce_fk_payments_order FOREIGN KEY (order_id)
+        REFERENCES orders(id)
+        ON DELETE RESTRICT
+);
 
 
 
