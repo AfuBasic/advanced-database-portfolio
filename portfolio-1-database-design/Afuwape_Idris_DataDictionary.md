@@ -20,7 +20,7 @@ addresses: id, block_number, street, city, state, country, customer_id, is_defau
 - Order belongs to a customer
 - cart contains products
 - order contains products
-- product belongs to at least a category
+- product belongs to a category
 - stock blongs to a product
 - Staff adds products
 - staff stocks product
