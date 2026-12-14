@@ -1,7 +1,7 @@
 
--- Query 1, the query to get a list of top-selling products
+-- Query 1, the query to get a list of top selling product
 
-SELECT p.id, p.name,
+EXPLAIN ANALYZE SELECT p.id, p.name,
        SUM(oi.quantity)                 AS units_sold,
        SUM(oi.quantity * oi.unit_price) AS revenue
 FROM orders o
@@ -15,7 +15,7 @@ ORDER BY units_sold DESC
 
 -- Query 2, the query to get order history of a particular customer
 
-SELECT id, date_created, order_status, order_total
+EXPLAIN ANALYZE SELECT id, date_created, order_status, order_total
 FROM orders
 WHERE customer_id = 1234
 ORDER BY date_created DESC
@@ -24,7 +24,7 @@ LIMIT 20;
 
 -- Query 3, the query to calculate the monthly revenue from completed and delivered orders
 
-SELECT DATE_FORMAT(date_created, '%Y-%m') AS month,
+EXPLAIN ANALYZE SELECT DATE_FORMAT(date_created, '%Y-%m') AS month,
        COUNT(*)                           AS delivered_orders,
        SUM(order_total)                   AS revenue
 FROM orders
@@ -36,24 +36,22 @@ ORDER BY month;
 
 -- Query 4, the query to search for products
 
-SELECT id, name, price
+EXPLAIN ANALYZE SELECT id, name, price
 FROM products
-WHERE name LIKE '%iPhone%';
+WHERE MATCH(name) AGAINST('iPhone' IN BOOLEAN MODE);
 
 
 -- Query 5, the query to get customers' carts that were abandoned and the number of products in the cart
 
+EXPLAIN ANALYZE
 SELECT c.id, c.name, COUNT(ci.id) AS items_in_cart
-FROM customers c
-JOIN cart_items ci ON ci.customer_id = c.id
-WHERE NOT EXISTS (
-    SELECT 1 FROM orders o
-    WHERE o.customer_id = c.id
-      AND o.date_created >= NOW() - INTERVAL 60 DAY
-)
+FROM cart_items ci
+JOIN customers c ON c.id = ci.customer_id
+LEFT JOIN (SELECT DISTINCT customer_id FROM orders
+           WHERE date_created >= NOW() - INTERVAL 60 DAY) AS recent
+       ON recent.customer_id = ci.customer_id
+WHERE recent.customer_id IS NULL
 GROUP BY c.id, c.name;
-
-
 
 
 -- Query 1 (top sellers) and Query 5 (Abandoned carts) filter orders by date.
@@ -84,13 +82,3 @@ ANALYZE TABLE orders, products;
 -- Check: list the indexes on orders and products
 SHOW INDEX FROM orders;
 SHOW INDEX FROM products;
-
-
-
-
-
-
-
-
-
-
