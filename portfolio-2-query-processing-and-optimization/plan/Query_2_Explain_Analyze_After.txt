@@ -1,0 +1,2 @@
+-> Limit: 20 row(s)  (cost=4.2 rows=12) (actual time=0.0362..0.0674 rows=12 loops=1)
+    -> Index lookup on orders using idx_orders_customer_date (customer_id=1234) (reverse)  (cost=4.2 rows=12) (actual time=0.0358..0.0661 rows=12 loops=1)
