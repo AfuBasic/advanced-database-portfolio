@@ -1,0 +1,5 @@
+-> Sort: `month`  (actual time=31.1..31.1 rows=13 loops=1)
+    -> Table scan on <temporary>  (actual time=31..31 rows=13 loops=1)
+        -> Aggregate using temporary table  (actual time=31..31 rows=13 loops=1)
+            -> Filter: ((orders.order_status = 'delivered') and (orders.date_created >= <cache>((now() - interval 12 month))))  (cost=5041 rows=24960) (actual time=0.128..14.7 rows=22872 loops=1)
+                -> Covering index range scan on orders using idx_orders_status_date_total over (order_status = 'delivered' AND '2025-12-14 12:38:55' <= date_created)  (cost=5041 rows=24960) (actual time=0.12..8.55 rows=22872 loops=1)
