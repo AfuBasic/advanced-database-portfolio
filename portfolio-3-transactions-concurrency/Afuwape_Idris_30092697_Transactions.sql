@@ -44,3 +44,46 @@ FROM orders o
 JOIN order_items oi ON oi.order_id = o.id
 JOIN payments pay   ON pay.order_id = o.id
 WHERE o.id = @order_id;
+
+
+-- We commence Rollback showcase here
+
+
+
+
+-- Stock before
+SELECT p.id, p.name, p.price, s.available_quantity
+FROM products p JOIN stock s ON s.product_id = p.id
+WHERE p.id = 13;
+
+
+
+START TRANSACTION;
+
+INSERT INTO orders (customer_id, address_id, order_total, tax_amount, delivery_fee, order_status)
+VALUES (42, 42, 0, 0, 3500, 'pending');
+
+SET @failed_order_id = LAST_INSERT_ID();
+
+INSERT INTO order_items (order_id, product_id, quantity, unit_price)
+VALUES (@failed_order_id, 13, 1, (SELECT price FROM products WHERE id = 13));
+
+UPDATE stock
+SET available_quantity = available_quantity - 1
+WHERE product_id = 13;
+
+-- Step 2.3  INSIDE the transaction: the order exists and    >>> SCREENSHOT
+--           stock is already reduced (but nothing is saved yet)
+SELECT @failed_order_id AS order_id,
+       (SELECT COUNT(*) FROM orders WHERE id = @failed_order_id) AS order_exists,
+       (SELECT available_quantity FROM stock WHERE product_id = 13) AS stock_now;
+
+-- Step 2.4  The payment provider declines the card, so undo everything
+ROLLBACK;
+
+-- We check the ID of the failed order to show that the order was attempted but rolled back
+
+SELECT @failed_order_id AS order_id,
+       (SELECT COUNT(*) FROM orders      WHERE id = @failed_order_id)       AS order_exists,
+       (SELECT COUNT(*) FROM order_items WHERE order_id = @failed_order_id) AS items_exist,
+       (SELECT available_quantity FROM stock WHERE product_id = 13)         AS stock_now;
