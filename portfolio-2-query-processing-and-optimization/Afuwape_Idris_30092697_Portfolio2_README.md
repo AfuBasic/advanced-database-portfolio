@@ -4,8 +4,8 @@ TunMerce's five most common business queries, measured before and after optimisa
 
 ## What's in this folder
 
-- `Afuwape_Idris_SampleData.sql`: generates the sample data (about 230,000 rows across all 13 tables)
-- `Afuwape_Idris_Queries.sql`: the five sample queries to mimic what Tunmerce does with their data, and the queries to add indexes
+- `Afuwape_Idris_30092697_SampleData.sql`: generates the sample data (about 230,000 rows across all 13 tables)
+- `Afuwape_Idris_30092697_Queries.sql`: the five sample queries to mimic what Tunmerce does with their data, and the queries to add indexes
 - `results/`: screenshots of each query's results
 - `plans/`: `EXPLAIN` screenshots, `EXPLAIN ANALYZE` output, before and after, and `EXPLAIN ANALYZE` after indexing output `txt` files for each query
 
