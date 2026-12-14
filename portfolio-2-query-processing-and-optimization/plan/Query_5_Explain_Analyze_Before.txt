@@ -1,1 +1,11 @@
-
+-> Table scan on <temporary>  (actual time=31.3..31.4 rows=1241 loops=1)
+    -> Aggregate using temporary table  (actual time=31.3..31.3 rows=1241 loops=1)
+        -> Nested loop antijoin  (cost=29.8e+6 rows=298e+6) (actual time=22.1..29.6 rows=2465 loops=1)
+            -> Nested loop inner join  (cost=2682 rows=5949) (actual time=0.308..5.48 rows=5949 loops=1)
+                -> Covering index scan on ci using tunmerce_uq_cart_item  (cost=600 rows=5949) (actual time=0.233..1.17 rows=5949 loops=1)
+                -> Single-row index lookup on c using PRIMARY (id=ci.customer_id)  (cost=0.25 rows=1) (actual time=588e-6..610e-6 rows=1 loops=5949)
+            -> Single-row index lookup on <subquery2> using <auto_distinct_key> (customer_id=ci.customer_id)  (cost=10079..10079 rows=1) (actual time=0.00398..0.00398 rows=0.586 loops=5949)
+                -> Materialize with deduplication  (cost=10079..10079 rows=50034) (actual time=21.8..21.8 rows=2862 loops=1)
+                    -> Filter: (o.customer_id is not null)  (cost=5076 rows=50034) (actual time=0.276..20.4 rows=4201 loops=1)
+                        -> Filter: (o.date_created >= <cache>((now() - interval 60 day)))  (cost=5076 rows=50034) (actual time=0.275..20.1 rows=4201 loops=1)
+                            -> Table scan on o  (cost=5076 rows=50034) (actual time=0.161..16.9 rows=50000 loops=1)
