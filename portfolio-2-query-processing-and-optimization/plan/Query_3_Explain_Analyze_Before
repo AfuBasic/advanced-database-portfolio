@@ -1,0 +1,5 @@
+-> Sort: `month`  (actual time=39.2..39.2 rows=13 loops=1)
+    -> Table scan on <temporary>  (actual time=39.1..39.1 rows=13 loops=1)
+        -> Aggregate using temporary table  (actual time=39.1..39.1 rows=13 loops=1)
+            -> Filter: ((orders.order_status = 'delivered') and (orders.date_created >= <cache>((now() - interval 12 month))))  (cost=4520 rows=2779) (actual time=0.278..25.7 rows=22875 loops=1)
+                -> Table scan on orders  (cost=4520 rows=50034) (actual time=0.21..15.8 rows=50000 loops=1)
