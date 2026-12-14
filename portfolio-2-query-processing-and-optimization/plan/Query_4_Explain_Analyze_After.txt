@@ -1,0 +1,2 @@
+-> Filter: (products.`name` like '%iPhone%')  (cost=116 rows=111) (actual time=0.166..1.77 rows=32 loops=1)
+    -> Table scan on products  (cost=116 rows=1000) (actual time=0.157..1.03 rows=1000 loops=1)
