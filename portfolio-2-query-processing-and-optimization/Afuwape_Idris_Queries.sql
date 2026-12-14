@@ -56,8 +56,34 @@ GROUP BY c.id, c.name;
 
 
 
+-- Query 1 (top sellers) and Query 5 (Abandoned carts) filter orders by date.
+-- Leading with date_created allows a RANGE scan of recent orders only.
+-- Including customer_id makes it a COVERING index for Q5's recent-buyers
+-- list, so MySQL never has to read the table rows.
+CREATE INDEX idx_orders_date_customer ON orders (date_created, customer_id);
 
 
+-- Query 2 (order history): finds one customer's orders AND keeps them already
+-- sorted by date, so MySQL can read the index backwards instead of sorting.
+CREATE INDEX idx_orders_customer_date ON orders (customer_id, date_created);
+
+
+-- Query 3 (monthly revenue): equality column first (order_status), then the
+-- range column (date_created), then the value being summed (order_total).
+-- All three columns the query needs are in the index -> covering index.
+CREATE INDEX idx_orders_status_date_total ON orders (order_status, date_created, order_total);
+
+
+-- Query 4 (product search): a normal B-tree index cannot be used for
+-- LIKE '%word%', so a FULLTEXT index is added for word searches.
+CREATE FULLTEXT INDEX ft_products_name ON products (name);
+
+-- Refresh the optimiser's statistics so it knows about the new indexes
+ANALYZE TABLE orders, products;
+
+-- Check: list the indexes on orders and products
+SHOW INDEX FROM orders;
+SHOW INDEX FROM products;
 
 
 
