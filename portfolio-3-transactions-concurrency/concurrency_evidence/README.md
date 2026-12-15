@@ -1,4 +1,4 @@
-<img width="1800" height="1130" alt="image" src="https://github.com/user-attachments/assets/1871ecd4-4d4d-4133-a274-69c1470be8ce" />### Isolation
+### Isolation
 
 We can see below that the iPhone price is 1,500,000
 
