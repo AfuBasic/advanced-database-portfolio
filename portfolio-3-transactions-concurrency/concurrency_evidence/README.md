@@ -12,12 +12,12 @@ Ada commenced a transaction but hasn't commited it yet, at that same time, Bayo 
   READ UNCOMMITTED
 ```
 
-Bayo gets that price update even though Ada hasn't finalized the transaction, Ada can decide to rollback, this displays a situation where there's no conncurrency control
+Bayo gets that price update even though Ada hasn't finalized the transaction, Ada can decide to rollback, this displays a situation where there's no Isolation
 <img width="1798" height="1127" alt="image" src="https://github.com/user-attachments/assets/2d195cb1-68c0-493c-a4ba-ebe351000b85" />
 
-## Concurrency Control
+## Isolation
 
-Now we Rollback and update our Isolation level to Read Committed which is Concurrency Control
+Now we Rollback and update our Isolation level to Read Committed
 <img width="1800" height="1133" alt="image" src="https://github.com/user-attachments/assets/aaeb1fb1-753f-42b3-8d91-fd5ee69cb488" />
 
 Then we begin another transaction to update the price.
